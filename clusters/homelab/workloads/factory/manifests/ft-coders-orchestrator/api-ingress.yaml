@@ -1,6 +1,6 @@
 # Só /api: a raiz do host fica para a UI (tarefas 3.3 e 3.5), como no FT Finance. Sem stripPrefix, porque
 # a API já serve em /api/v1. Só HTTP: o TLS do ingress fica com a pendência do certificado (ft-coders#48).
-# O CoreDNS do homelab responde *.homelab.local para o Traefik; nada é exposto fora da LAN (INV-0024-10).
+# O CoreDNS do homelab responde *.homelab.local para o Traefik, e o nip.io, o host do celular; nada é exposto fora da LAN (INV-0024-10).
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -14,6 +14,18 @@ spec:
   ingressClassName: traefik
   rules:
     - host: ft-coders.homelab.local
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: ft-coders-api
+                port:
+                  number: 80
+    # Host do celular e do tablet, que não resolvem homelab.local: o nip.io responde pelo DNS público
+    # com o IP privado do Traefik. Continua só na LAN (INV-0024-10 do ft-coders).
+    - host: ft-coders.192.168.15.97.nip.io
       http:
         paths:
           - path: /api
